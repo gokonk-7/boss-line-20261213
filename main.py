@@ -94,9 +94,18 @@ def score(index: int) -> float:
 
 
 def pick() -> str:
-    """Pick the best-scoring candidate; ties break by list order."""
+    """Pick the best-scoring candidate; ties break by list order.
+
+    Every candidate is held to the gate before it can win, so a future
+    edit that pushes a line past 200 characters fails loudly here
+    instead of silently shipping an invalid entry.
+    """
+    if len(CANDIDATES) != len(SCORES):
+        raise SystemExit("candidate/score table mismatch")
     best_line, best_score = None, -1.0
     for i, line in enumerate(CANDIDATES):
+        if not (1 <= len(line) <= 200) or "\n" in line or not line.strip():
+            raise SystemExit("candidate %d fails the gate" % i)
         s = score(i)
         if s > best_score:
             best_line, best_score = line, s
